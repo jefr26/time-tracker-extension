@@ -1,20 +1,19 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<title>Time Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:wght@300;400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <title>Time Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <div class="header">
   <div class="logo">time<span>.</span>tracker</div>
   <div class="header-actions">
+    <button class="btn-icon" data-i18n-title="exportTitle" id="btnExport">❐</button>
     <button class="btn-icon" data-i18n-title="prevWeekTitle" id="btnPrevWeek">‹</button>
-    <span class="week-chip" id="weekRange" data-i18n="thisWeek">This week</span>
+    <span class="week-chip" data-i18n="thisWeek" id="weekRange">This week</span>
     <button class="btn-icon" data-i18n-title="nextWeekTitle" id="btnNextWeek">›</button>
-    <button class="btn-icon" data-i18n-title="projectsTitle" id="btnToggleProjects" style="margin-left:4px">⊞</button>
     <button class="btn-icon" data-i18n-title="openTabTitle" id="btnOpenTab">⤢</button>
   </div>
 </div>
@@ -24,12 +23,13 @@
   <div class="input-row">
     <div class="input-group">
       <select class="project-select" id="projectSelect"></select>
-      <input class="task-input" id="taskInput" type="text" data-i18n-placeholder="taskPlaceholder" />
+      <input class="task-input" id="taskInput" type="text" maxlength="30" data-i18n-placeholder="taskPlaceholder"/>
       <button class="btn-start" id="btnStart" data-i18n-title="startStopTimerTitle">▶</button>
     </div>
     <div class="input-group">
-      <input class="time-input" id="manualTime" type="text" placeholder="0:00" data-i18n-title="formatHMTitle" />
-      <button class="btn-add-manual" id="btnAddManual" style="flex: 1" data-i18n="manualEntryBtn">+ Manual Entry</button>
+      <input class="time-input" id="manualTime" type="text" placeholder="0:00" data-i18n-title="formatHMTitle"/>
+      <button class="btn-add-manual" id="btnAddManual" style="flex: 1" data-i18n="manualEntryBtn">+ Manual Entry
+      </button>
     </div>
   </div>
 

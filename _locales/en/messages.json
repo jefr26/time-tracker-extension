@@ -1,31 +1,100 @@
 {
-  "extensionName": { "message": "Time Tracker" },
-  "extensionDescription": { "message": "Time tracking by tasks and projects, 100% local and private." },
-  "thisWeek": { "message": "This week" },
-  "lastWeek": { "message": "Last week" },
-  "noRecords": { "message": "No records" },
-  "taskPlaceholder": { "message": "Task name..." },
-  "startBtn": { "message": "Start" },
-  "manualEntryBtn": { "message": "Manual Entry" },
-  "addManualTimeBtn": { "message": "Add manual time" },
-  "weeklySummary": { "message": "Weekly summary" },
-  "weekTotal": { "message": "Week total" },
-  "allTab": { "message": "All" },
-  "projectsTitle": { "message": "Projects" },
-  "newProjectPlaceholder": { "message": "New project..." },
-  "addBtn": { "message": "Add" },
-  "footerNote": { "message": "data saved locally · private" },
-  "prevWeekTitle": { "message": "Previous week" },
-  "nextWeekTitle": { "message": "Next week" },
-  "openTabTitle": { "message": "Open in tab" },
-  "startStopTimerTitle": { "message": "Start/Stop Timer" },
-  "formatHMTitle": { "message": "Format H:MM or M" },
+  "extensionName": {
+    "message": "Time Tracker"
+  },
+  "extensionDescription": {
+    "message": "Time tracking by tasks and projects, 100% local and private."
+  },
+  "thisWeek": {
+    "message": "This week"
+  },
+  "lastWeek": {
+    "message": "Last week"
+  },
+  "noRecords": {
+    "message": "No records"
+  },
+  "taskPlaceholder": {
+    "message": "Task name..."
+  },
+  "startBtn": {
+    "message": "Start"
+  },
+  "manualEntryBtn": {
+    "message": "Manual Entry"
+  },
+  "addManualTimeBtn": {
+    "message": "Add manual time"
+  },
+  "weeklySummary": {
+    "message": "Weekly summary"
+  },
+  "weekTotal": {
+    "message": "Week total"
+  },
+  "allTab": {
+    "message": "All"
+  },
+  "projectsTitle": {
+    "message": "Projects"
+  },
+  "newProjectPlaceholder": {
+    "message": "New project..."
+  },
+  "addBtn": {
+    "message": "Add"
+  },
+  "footerNote": {
+    "message": "data saved locally · private"
+  },
+  "prevWeekTitle": {
+    "message": "Previous week"
+  },
+  "nextWeekTitle": {
+    "message": "Next week"
+  },
+  "openTabTitle": {
+    "message": "Open in tab"
+  },
+  "startStopTimerTitle": {
+    "message": "Start/Stop Timer"
+  },
+  "formatHMTitle": {
+    "message": "Format H:MM or M"
+  },
   "moreEntriesHidden": {
-    "message": "+ $COUNT$ more entries hidden",
+    "message": "showing 100 of $COUNT$ entries",
     "placeholders": {
       "count": {
         "content": "$1"
       }
     }
+  },
+  "exportTitle": {
+    "message": "Export as Markdown"
+  },
+  "exportedMsg": {
+    "message": "Copied to clipboard"
+  },
+  "exportFailed": {
+    "message": "Failed to copy"
+  },
+  "manualEntryAdded": {
+    "message": "Entry added"
+  },
+  "confirmDelete": {
+    "message": "Delete this entry?"
+  },
+  "timerResumedMsg": {
+    "message": "Timer running"
+  },
+  "clearPastTitle": {
+    "message": "Delete previous weeks"
+  },
+  "confirmClearPast": {
+    "message": "Delete all entries from previous weeks?"
+  },
+  "pastEntriesCleared": {
+    "message": "Past entries deleted"
   }
 }

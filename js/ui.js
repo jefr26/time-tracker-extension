@@ -1,4 +1,4 @@
-import { utils } from './utils.js';
+import {utils} from './utils.js';
 
 export const ui = {
   applyTranslations: () => {
@@ -19,8 +19,8 @@ export const ui = {
   weekLabel: (offset) => {
     if (offset === 0) return chrome.i18n.getMessage('thisWeek');
     if (offset === -1) return chrome.i18n.getMessage('lastWeek');
-    const { start, end } = utils.getWeekBounds(offset);
-    const opts = { day: 'numeric', month: 'short' };
+    const {start, end} = utils.getWeekBounds(offset);
+    const opts = {day: 'numeric', month: 'short'};
     return `${start.toLocaleDateString(undefined, opts)} – ${end.toLocaleDateString(undefined, opts)}`;
   }
 };
