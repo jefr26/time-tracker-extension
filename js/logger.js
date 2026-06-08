@@ -7,7 +7,7 @@ function appendTtLog(logEntry) {
         const logs = res.tt_logs || [];
         logs.push(logEntry);
         if (logs.length > 50) logs.shift();
-        chrome.storage.local.set({ tt_logs: logs }, resolve);
+        chrome.storage.local.set({tt_logs: logs}, resolve);
       });
     });
   });

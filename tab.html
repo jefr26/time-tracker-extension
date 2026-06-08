@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<title>Time Tracker — Full View</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:wght@300;400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <title>Time Tracker — Full View</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="full-tab">
 <div class="container">
   <header>
     <div class="logo">time<span>.</span>tracker</div>
     <div class="week-nav">
+      <button id="btnExport" data-i18n-title="exportTitle">❐</button>
+      <button id="btnClearPast" data-i18n-title="clearPastTitle">✕</button>
       <button id="btnPrevWeek" data-i18n-title="prevWeekTitle">‹</button>
       <span class="week-range" id="weekRange" data-i18n="thisWeek">This week</span>
       <button id="btnNextWeek" data-i18n-title="nextWeekTitle">›</button>
@@ -20,12 +21,14 @@
   <div class="input-row">
     <div class="input-group">
       <select class="project-select" id="projectSelect"></select>
-      <input class="task-input" id="taskInput" type="text" data-i18n-placeholder="taskPlaceholder" />
+      <input class="task-input" id="taskInput" type="text" maxlength="30" data-i18n-placeholder="taskPlaceholder"/>
       <button class="btn-start" id="btnStart" data-i18n="startBtn">▶ Start</button>
     </div>
     <div class="input-group">
-      <input class="time-input" id="manualTime" type="text" placeholder="0:00" data-i18n-title="formatHMTitle" />
-      <button class="btn-add-manual" id="btnAddManual" style="flex: 1" data-i18n="addManualTimeBtn">+ Add manual time</button>
+      <input class="time-input" id="manualTime" type="text" placeholder="0:00" data-i18n-title="formatHMTitle"/>
+      <button class="btn-add-manual" id="btnAddManual" style="flex: 1" data-i18n="addManualTimeBtn">+ Add manual
+        time
+      </button>
     </div>
   </div>
 
@@ -55,7 +58,7 @@
   <div class="project-manager">
     <div class="section-label" style="margin-top:0" data-i18n="projectsTitle">Projects</div>
     <div class="add-project-row">
-      <input class="project-input" id="projectInput" type="text" data-i18n-placeholder="newProjectPlaceholder" />
+      <input class="project-input" id="projectInput" type="text" data-i18n-placeholder="newProjectPlaceholder"/>
       <button class="btn-add-proj" id="btnAddProject" data-i18n="addBtn">+ Add</button>
     </div>
     <div class="projects-list" id="projectsList"></div>

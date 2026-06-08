@@ -8,11 +8,11 @@ export const utils = {
     const sunday = new Date(monday);
     sunday.setDate(monday.getDate() + 6);
     sunday.setHours(23, 59, 59, 999);
-    return { start: monday, end: sunday };
+    return {start: monday, end: sunday};
   },
 
   isInWeek: (ts, offset = 0) => {
-    const { start, end } = utils.getWeekBounds(offset);
+    const {start, end} = utils.getWeekBounds(offset);
     return ts >= start.getTime() && ts <= end.getTime();
   },
 
@@ -32,10 +32,10 @@ export const utils = {
   },
 
   fmtTime: (ts) => {
-    return new Date(ts).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    return new Date(ts).toLocaleTimeString(undefined, {hour: '2-digit', minute: '2-digit'});
   },
 
   fmtDate: (ts) => {
-    return new Date(ts).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+    return new Date(ts).toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
   }
 };

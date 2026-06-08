@@ -1,17 +1,26 @@
-import { storage } from './js/storage.js';
-import { utils } from './js/utils.js';
-import { ui } from './js/ui.js';
-import { logger } from './js/logger.js';
+import {storage} from './js/storage.js';
+import {utils} from './js/utils.js';
+import {ui} from './js/ui.js';
+import {logger} from './js/logger.js';
 
-let state = { projects: ['General'], entries: [], timer: null };
+let state = {projects: ['General'], entries: [], timer: null};
 let timerInterval = null;
 let currentWeekOffset = 0;
 
-// ---- Core Actions ----
-function saveState(cb) {
-  storage.save(state, cb);
+function showToast(msg, duration = 2000) {
+  let toast = document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.className = 'toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.classList.add('visible');
+  setTimeout(() => toast.classList.remove('visible'), duration);
 }
 
+// ---- Core Actions ----
 function toggleTimer() {
   if (state.timer) {
     stopTimer();
@@ -23,7 +32,7 @@ function toggleTimer() {
 function startTimer() {
   const taskInput = document.getElementById('taskInput');
   const projectSelect = document.getElementById('projectSelect');
-  const task = taskInput.value.trim();
+  const task = taskInput.value.trim().slice(0, 30);
   const project = projectSelect.value;
 
   if (!task) {
@@ -31,11 +40,12 @@ function startTimer() {
     return;
   }
 
-  state.timer = { task, project, start: Date.now() };
-  logger.log('Timer started', { task, project });
-  
-  saveState(() => {
-    chrome.runtime.sendMessage({ action: 'startAlarm' });
+  state.timer = {task, project, start: Date.now()};
+  logger.log('Timer started', {task, project});
+
+  storage.saveTimer(state.timer, () => {
+    chrome.runtime.sendMessage({action: 'startAlarm'}).catch(() => {
+    });
     updateTimerUI();
     taskInput.value = '';
     startTimerTick();
@@ -49,8 +59,8 @@ function stopTimer() {
 
   const now = Date.now();
   const duration = now - state.timer.start;
-  
-  logger.log('Timer stopped', { task: state.timer.task, duration });
+
+  logger.log('Timer stopped', {task: state.timer.task, duration});
 
   if (duration >= 5000) { // Min 5 seconds
     addEntryToState(state.timer.task, state.timer.project, state.timer.start, now, duration);
@@ -59,8 +69,9 @@ function stopTimer() {
   }
 
   state.timer = null;
-  saveState(() => {
-    chrome.runtime.sendMessage({ action: 'stopAlarm' });
+  chrome.storage.local.set({tt_timer: null, tt_entries: state.entries}, () => {
+    chrome.runtime.sendMessage({action: 'stopAlarm'}).catch(() => {
+    });
     updateTimerUI();
     render();
   });
@@ -68,7 +79,7 @@ function stopTimer() {
 
 function addEntryToState(task, project, start, end, duration) {
   state.entries.unshift({
-    id: Date.now(),
+    id: crypto.randomUUID(),
     task,
     project,
     start,
@@ -77,17 +88,47 @@ function addEntryToState(task, project, start, end, duration) {
   });
 }
 
+function clearPastEntries() {
+  const past = state.entries.filter(e => !utils.isInWeek(e.start, 0));
+  if (!past.length) return;
+  if (!confirm(chrome.i18n.getMessage('confirmClearPast') || `Delete
+  ${past.length} entries from previous weeks?`)) return;
+  state.entries = state.entries.filter(e => utils.isInWeek(e.start, 0));
+  storage.saveEntries(state.entries, () => {
+    showToast(chrome.i18n.getMessage('pastEntriesCleared') || 'Past entries deleted');
+    render();
+  });
+}
+
+function exportAsMarkdown() {
+  const weekEntries = state.entries.filter(e => utils.isInWeek(e.start, currentWeekOffset));
+  if (!weekEntries.length) return;
+  const header = '| Project | Task | Date | Start | End | Duration |\n| --- | --- | --- | --- | --- | --- |';
+  const rows = weekEntries.map(e =>
+    `| ${e.project} | ${e.task} | ${utils.fmtDate(e.start)} | ${utils.fmtTime(e.start)} | ${utils.fmtTime(e.end)} | ${utils.fmtDuration(e.duration)} |`
+  );
+  navigator.clipboard.writeText(header + '\n' + rows.join('\n')).then(() => {
+    showToast(chrome.i18n.getMessage('exportedMsg') || 'Copied to clipboard');
+  });
+}
+
 function addManualEntry() {
   const taskInput = document.getElementById('taskInput');
   const projectSelect = document.getElementById('projectSelect');
   const manualTimeInput = document.getElementById('manualTime');
-  
-  const task = taskInput.value.trim();
+
+  const task = taskInput.value.trim().slice(0, 30);
   const project = projectSelect.value;
   const timeStr = manualTimeInput.value.trim();
 
-  if (!task) { taskInput.focus(); return; }
-  if (!timeStr) { manualTimeInput.focus(); return; }
+  if (!task) {
+    taskInput.focus();
+    return;
+  }
+  if (!timeStr) {
+    manualTimeInput.focus();
+    return;
+  }
 
   let ms = 0;
   if (timeStr.includes(':')) {
@@ -107,12 +148,15 @@ function addManualEntry() {
 
   const now = Date.now();
   addEntryToState(task, project, now - ms, now, ms);
-  logger.log('Manual entry added', { task, duration: ms });
+  logger.log('Manual entry added', {task, duration: ms});
 
   taskInput.value = '';
   manualTimeInput.value = '';
 
-  saveState(() => render());
+  storage.saveEntries(state.entries, () => {
+    showToast(chrome.i18n.getMessage('manualEntryAdded') || 'Entry added');
+    render();
+  });
 }
 
 // ---- UI Updates ----
@@ -153,7 +197,7 @@ function render() {
   renderWeeklySummary();
   const weekEntries = state.entries.filter(e => utils.isInWeek(e.start, currentWeekOffset));
   renderEntries(weekEntries, 'tab-week');
-  
+
   const allTab = document.querySelector('.tab[data-tab="all"]');
   if (allTab && allTab.classList.contains('active')) {
     renderEntries(state.entries, 'tab-all');
@@ -178,7 +222,7 @@ function renderProjects() {
     const tag = document.createElement('div');
     tag.className = 'project-tag';
     tag.textContent = p + ' ';
-    
+
     if (state.projects.length > 1) {
       const btn = document.createElement('button');
       btn.className = 'btn-remove-project';
@@ -198,14 +242,14 @@ function addProject() {
   state.projects.push(name);
   input.value = '';
   logger.log('Project added', name);
-  saveState(() => renderProjects());
+  storage.saveProjects(state.projects, () => renderProjects());
 }
 
 function removeProject(name) {
   if (state.projects.length <= 1) return;
   state.projects = state.projects.filter(p => p !== name);
   logger.log('Project removed', name);
-  saveState(() => renderProjects());
+  storage.saveProjects(state.projects, () => renderProjects());
 }
 
 function renderWeeklySummary() {
@@ -217,7 +261,7 @@ function renderWeeklySummary() {
   const groups = {};
   weekEntries.forEach(e => {
     const key = `${e.project}||${e.task}`;
-    if (!groups[key]) groups[key] = { project: e.project, task: e.task, total: 0 };
+    if (!groups[key]) groups[key] = {project: e.project, task: e.task, total: 0};
     groups[key].total += e.duration;
   });
 
@@ -235,7 +279,7 @@ function renderWeeklySummary() {
     rows.forEach(r => {
       const row = document.createElement('div');
       row.className = 'summary-row';
-      
+
       const info = document.createElement('div');
       const proj = document.createElement('div');
       proj.className = 'summary-project';
@@ -245,11 +289,11 @@ function renderWeeklySummary() {
       task.textContent = r.task;
       info.appendChild(proj);
       info.appendChild(task);
-      
+
       const hours = document.createElement('div');
       hours.className = 'summary-hours';
       hours.textContent = utils.fmtHM(r.total);
-      
+
       row.appendChild(info);
       row.appendChild(hours);
       container.appendChild(row);
@@ -275,11 +319,11 @@ function renderEntries(entries, containerId) {
   displayEntries.forEach(e => {
     const entry = document.createElement('div');
     entry.className = 'entry';
-    
+
     const badge = document.createElement('div');
     badge.className = 'entry-badge';
     badge.textContent = e.project;
-    
+
     const info = document.createElement('div');
     info.className = 'entry-info';
     const task = document.createElement('div');
@@ -290,19 +334,30 @@ function renderEntries(entries, containerId) {
     meta.textContent = `${utils.fmtDate(e.start)} · ${utils.fmtTime(e.start)}–${utils.fmtTime(e.end)}`;
     info.appendChild(task);
     info.appendChild(meta);
-    
+
     const dur = document.createElement('div');
     dur.className = 'entry-duration';
     dur.textContent = utils.fmtDuration(e.duration);
-    
+
     const del = document.createElement('button');
     del.className = 'btn-delete';
     del.textContent = '✕';
     del.addEventListener('click', () => {
-      state.entries = state.entries.filter(ent => ent.id !== e.id);
-      saveState(() => render());
+      if (del.dataset.confirming) {
+        state.entries = state.entries.filter(ent => ent.id !== e.id);
+        storage.saveEntries(state.entries, () => render());
+      } else {
+        del.dataset.confirming = '1';
+        del.textContent = '?';
+        del.classList.add('confirming');
+        setTimeout(() => {
+          delete del.dataset.confirming;
+          del.textContent = '✕';
+          del.classList.remove('confirming');
+        }, 2000);
+      }
     });
-    
+
     entry.appendChild(badge);
     entry.appendChild(info);
     entry.appendChild(dur);
@@ -311,7 +366,7 @@ function renderEntries(entries, containerId) {
   });
 
   if (entries.length > 100) {
-    const moreMsg = chrome.i18n.getMessage('moreEntriesHidden', [(entries.length - 100).toString()]);
+    const moreMsg = chrome.i18n.getMessage('moreEntriesHidden', [entries.length.toString()]);
     const moreDiv = document.createElement('div');
     moreDiv.style.textAlign = 'center';
     moreDiv.style.padding = '10px';
@@ -328,7 +383,7 @@ function switchTab(tab, event) {
   if (event) event.target.classList.add('active');
   const targetTab = document.getElementById(`tab-${tab}`);
   if (targetTab) targetTab.classList.add('active');
-  
+
   const weekEntries = state.entries.filter(e => utils.isInWeek(e.start, currentWeekOffset));
   if (tab === 'week') renderEntries(weekEntries, 'tab-week');
   if (tab === 'all') renderEntries(state.entries, 'tab-all');
@@ -349,7 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   storage.load((loadedState) => {
     state = loadedState;
-    
+
     // Bind Events
     const btnStart = document.getElementById('btnStart');
     if (btnStart) btnStart.addEventListener('click', toggleTimer);
@@ -366,22 +421,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnAddManual = document.getElementById('btnAddManual');
     if (btnAddManual) btnAddManual.addEventListener('click', addManualEntry);
 
+    const btnExport = document.getElementById('btnExport');
+    if (btnExport) btnExport.addEventListener('click', exportAsMarkdown);
+
+    const btnClearPast = document.getElementById('btnClearPast');
+    if (btnClearPast) btnClearPast.addEventListener('click', clearPastEntries);
+
     document.querySelectorAll('.tab').forEach(tabBtn => {
       tabBtn.addEventListener('click', (e) => switchTab(tabBtn.dataset.tab, e));
     });
 
     const btnToggleProjects = document.getElementById('btnToggleProjects');
     if (btnToggleProjects) {
-        btnToggleProjects.addEventListener('click', () => {
-            document.getElementById('projectsPanel').classList.toggle('open');
-        });
+      btnToggleProjects.addEventListener('click', () => {
+        document.getElementById('projectsPanel').classList.toggle('open');
+      });
     }
 
     const btnOpenTab = document.getElementById('btnOpenTab');
     if (btnOpenTab) {
-        btnOpenTab.addEventListener('click', () => {
-            chrome.tabs.create({ url: chrome.runtime.getURL('tab.html') });
-        });
+      btnOpenTab.addEventListener('click', () => {
+        chrome.tabs.create({url: chrome.runtime.getURL('tab.html')});
+      });
     }
 
     const taskInput = document.getElementById('taskInput');
@@ -404,38 +465,38 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
     updateTimerUI();
     if (state.timer) {
-      logger.log('Resuming timer UI', { task: state.timer.task });
+      logger.log('Resuming timer UI', {task: state.timer.task});
       startTimerTick();
+      const elapsed = Date.now() - state.timer.start;
+      showToast(`${chrome.i18n.getMessage('timerResumedMsg')} · ${utils.fmtDuration(elapsed)}`, 4000);
     }
   });
 
   // Sync state between popup and tabs
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.tt_state) {
-      const newState = changes.tt_state.newValue;
-      if (!newState) return;
+    if (area !== 'local') return;
 
-      // Only update if something relevant changed (to avoid unnecessary re-renders)
-      // Check if timer state changed
-      const timerChanged = JSON.stringify(state.timer) !== JSON.stringify(newState.timer);
-      const entriesChanged = state.entries.length !== newState.entries.length;
-      const projectsChanged = state.projects.length !== newState.projects.length;
+    let needsRender = false;
 
-      state = newState;
-
-      if (timerChanged) {
-        updateTimerUI();
-        if (state.timer) {
-          startTimerTick();
-        } else {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
+    if (changes.tt_timer) {
+      state.timer = changes.tt_timer.newValue || null;
+      updateTimerUI();
+      if (state.timer) startTimerTick();
+      else {
+        clearInterval(timerInterval);
+        timerInterval = null;
       }
-
-      if (entriesChanged || projectsChanged || timerChanged) {
-        render();
-      }
+      needsRender = true;
     }
+    if (changes.tt_entries) {
+      state.entries = changes.tt_entries.newValue || [];
+      needsRender = true;
+    }
+    if (changes.tt_state && changes.tt_state.newValue?.projects) {
+      state.projects = changes.tt_state.newValue.projects;
+      needsRender = true;
+    }
+
+    if (needsRender) render();
   });
 });
