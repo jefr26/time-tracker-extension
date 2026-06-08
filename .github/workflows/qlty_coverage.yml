@@ -1,0 +1,11 @@
+on:
+  pull_request:
+
+jobs:
+  qlty_coverage:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: qltysh/qlty-action/coverage@v2
+      with:
+        token: ${{ secrets.QLTY_COVERAGE_TOKEN }}
+        files: coverage/lcov.info
