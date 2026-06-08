@@ -76,6 +76,9 @@
   "exportedMsg": {
     "message": "Copied to clipboard"
   },
+  "exportFailed": {
+    "message": "Failed to copy"
+  },
   "manualEntryAdded": {
     "message": "Entry added"
   },

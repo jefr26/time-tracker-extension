@@ -76,6 +76,9 @@
   "exportedMsg": {
     "message": "Copiado al portapapeles"
   },
+  "exportFailed": {
+    "message": "Error al copiar"
+  },
   "manualEntryAdded": {
     "message": "Entrada agregada"
   },

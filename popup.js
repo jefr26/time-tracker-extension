@@ -70,8 +70,11 @@ function stopTimer() {
 
   state.timer = null;
   chrome.storage.local.set({tt_timer: null, tt_entries: state.entries}, () => {
-    chrome.runtime.sendMessage({action: 'stopAlarm'}).catch(() => {
-    });
+    if (chrome.runtime.lastError) {
+      logger.error('Error saving on stop', chrome.runtime.lastError);
+      return;
+    }
+    chrome.runtime.sendMessage({action: 'stopAlarm'}).catch(() => {});
     updateTimerUI();
     render();
   });
@@ -109,6 +112,9 @@ function exportAsMarkdown() {
   );
   navigator.clipboard.writeText(header + '\n' + rows.join('\n')).then(() => {
     showToast(chrome.i18n.getMessage('exportedMsg') || 'Copied to clipboard');
+  }).catch((err) => {
+    console.error('Clipboard write failed', err);
+    showToast(chrome.i18n.getMessage('exportFailed') || 'Failed to copy');
   });
 }
 
